@@ -28,8 +28,14 @@
             padding: 20px;
         }
 
-        a {
-            color: #93c5fd;
+        h1 {
+            margin: 24px 0 12px;
+            font-size: 30px;
+        }
+
+        h2 {
+            margin: 0 0 16px;
+            font-size: 20px;
         }
 
         p {
@@ -37,42 +43,113 @@
             line-height: 1.6;
         }
 
-        .cards {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-            gap: 16px;
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 15px;
+            background: #1e293b;
+            color: #e2e8f0;
+            border: 1px solid #334155;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: bold;
+            text-decoration: none;
+            transition: background 0.2s, border-color 0.2s;
         }
 
-        .card, .panel {
+        .back-link:hover {
+            background: #273449;
+            border-color: #64748b;
+        }
+
+        .back-link span {
+            font-size: 18px;
+            transition: transform 0.2s;
+        }
+
+        .back-link:hover span {
+            transform: translateX(-3px);
+        }
+
+        a:focus-visible {
+            outline: 3px solid #93c5fd;
+            outline-offset: 3px;
+        }
+
+        .metadata {
+            margin-bottom: 20px;
+            font-size: 13px;
+            overflow-wrap: anywhere;
+        }
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 12px;
+        }
+
+        .card,
+        .panel {
             background: #1e293b;
             border: 1px solid #334155;
             border-radius: 12px;
-            padding: 20px;
         }
 
-        .panel {
-            margin-top: 20px;
+        .card {
+            padding: 15px 18px;
+        }
+
+        .card h3 {
+            margin: 0;
+            color: #94a3b8;
+            font-size: 13px;
+            font-weight: normal;
         }
 
         .value {
-            font-size: 28px;
+            margin: 10px 0 6px;
+            font-size: 25px;
             font-weight: bold;
-            margin: 12px 0;
+        }
+
+        .card p {
+            margin: 0;
+            font-size: 11px;
+        }
+
+        .panel {
+            min-width: 0;
+            margin-top: 20px;
+            padding: 20px;
         }
 
         .filters {
             display: flex;
             flex-wrap: wrap;
-            gap: 10px;
-            margin: 20px 0;
+            gap: 6px;
+            margin: 20px 0 0;
         }
 
         .filters a {
-            padding: 6px 10px;
+            padding: 7px 12px;
+            background: #1e293b;
+            color: #cbd5e1;
+            border: 1px solid #334155;
+            border-radius: 7px;
             font-size: 12px;
-            background: #334155;
-            border-radius: 6px;
             text-decoration: none;
+            transition: background 0.2s;
+        }
+
+        .filters a:hover {
+            background: #334155;
+        }
+
+        .filters a.active {
+            background: #2563eb;
+            color: white;
+            border-color: #2563eb;
         }
 
         .table-wrapper {
@@ -83,16 +160,33 @@
             width: 100%;
             border-collapse: collapse;
             white-space: nowrap;
+            font-size: 13px;
         }
 
-        th, td {
-            padding: 14px;
+        th,
+        td {
+            padding: 13px 14px;
             text-align: right;
             border-bottom: 1px solid #334155;
         }
 
-        th:first-child, td:first-child {
+        th {
+            color: #94a3b8;
+            font-size: 12px;
+            font-weight: normal;
+        }
+
+        td {
+            font-variant-numeric: tabular-nums;
+        }
+
+        th:first-child,
+        td:first-child {
             text-align: left;
+        }
+
+        tbody tr:hover {
+            background: #273449;
         }
 
         .good {
@@ -104,7 +198,29 @@
         }
 
         .note {
-            font-size: 13px;
+            margin-bottom: 0;
+            font-size: 12px;
+        }
+
+        @media (max-width: 700px) {
+            .cards {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            main {
+                margin: 15px auto;
+                padding: 15px;
+            }
+
+            .panel {
+                padding: 15px;
+            }
+        }
+
+        @media (max-width: 380px) {
+            .cards {
+                grid-template-columns: 1fr;
+            }
         }
     </style>
 </head>
@@ -112,8 +228,9 @@
 <body>
 <main>
 
-    <a href="{% url 'dashboard:index' %}">
-        ← Panel danych i treningu
+    <a href="{% url 'dashboard:index' %}" class="back-link">
+        <span aria-hidden="true">←</span>
+        Panel danych i treningu
     </a>
 
     <h1>Dashboard inwestora</h1>
@@ -126,10 +243,10 @@
 
     {% else %}
 
-        <p>
+        <p class="metadata">
             Test: {{ start_date|date:"d.m.Y" }}
-            – {{ end_date|date:"d.m.Y" }}.
-            Model: {{ model_name }}.
+            – {{ end_date|date:"d.m.Y" }}
+            · Model: {{ model_name }}
         </p>
 
         <div class="cards">
@@ -168,18 +285,31 @@
 
         </div>
 
-        <p>
-            Baseline „kolejna cena = poprzednia”:
-            MAE {{ baseline_metrics.MAE|floatformat:2 }} PLN/g,
-            RMSE {{ baseline_metrics.RMSE|floatformat:2 }} PLN/g.
-        </p>
+        <nav class="filters" aria-label="Zakres wykresów">
+            <a href="?period=1"
+               class="{% if period == '1' %}active{% endif %}">
+                1 miesiąc
+            </a>
 
-        <nav class="filters">
-            <a href="?period=1">1 miesiąc</a>
-            <a href="?period=2">2 miesiące</a>
-            <a href="?period=3">3 miesiące</a>
-            <a href="?period=6">6 miesięcy</a>
-            <a href="?period=all">Cały test</a>
+            <a href="?period=2"
+               class="{% if period == '2' %}active{% endif %}">
+                2 miesiące
+            </a>
+
+            <a href="?period=3"
+               class="{% if period == '3' %}active{% endif %}">
+                3 miesiące
+            </a>
+
+            <a href="?period=6"
+               class="{% if period == '6' %}active{% endif %}">
+                6 miesięcy
+            </a>
+
+            <a href="?period=all"
+               class="{% if period == 'all' %}active{% endif %}">
+                Cały test
+            </a>
         </nav>
 
         <section class="panel">
@@ -220,10 +350,11 @@
                                 <td>{{ row.months }} mies.</td>
 
                                 {% if row.available %}
-                                    <td>
+                                    <td class="{% if row.model_return >= 0 %}good{% else %}bad{% endif %}">
                                         {{ row.model_return|floatformat:2 }}%
                                     </td>
-                                    <td>
+
+                                    <td class="{% if row.hold_return >= 0 %}good{% else %}bad{% endif %}">
                                         {{ row.hold_return|floatformat:2 }}%
                                     </td>
                                 {% else %}

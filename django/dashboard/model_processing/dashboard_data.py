@@ -39,6 +39,10 @@ def make_chart(df, columns, y_title, include_js=False):
                 y=df[column],
                 name=label,
                 mode="lines",
+                line=dict(
+                width=2,
+                dash="dash" if column == "hold_capital" else "solid",
+            ),
             )
         )
 
