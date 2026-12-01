@@ -60,7 +60,7 @@ Zakres projektu obejmuje publikowaną przez NBP cenę 1 grama złota próby 1000
 
 1. [NBP Web API — dokumentacja cen złota i kursów walut](https://api.nbp.pl/).
 2. [FRED API — dokumentacja](https://fred.stlouisfed.org/docs/api/fred/).
-3. [FRED — metadane szeregów czasowych](https://fred.stlouisfed.org/). Definicje każdej serii należy sprawdzić pod jej identyfikatorem.
+3. [FRED — metadane szeregów czasowych](https://fred.stlouisfed.org/).
 4. [FRED — daty wersji szeregu](https://fred.stlouisfed.org/docs/api/fred/series_vintagedates.html).
 
 ## 3. Architektura i przepływ danych
