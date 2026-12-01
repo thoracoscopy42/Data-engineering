@@ -90,28 +90,59 @@ Jedna obserwacja zbioru prognostycznego będzie odpowiadać jednemu dniowi publi
 
 Punktem odniesienia będzie prognoza równa ostatniej znanej cenie. Planowane miary to MAE i RMSE w PLN/g. Porównamy wariant wykorzystujący historię złota z wariantami zawierającymi dodatkowe zmienne. Konkretne algorytmy i wyniki zostaną opisane po przeprowadzeniu eksperymentów.
 
-## 5. Kontrola jakości
+## 5. Kontrola jakości danych
 
-### *soon*
+Podczas czyszczenia sprawdzamy obecność wymaganych pól, poprawność i unikalność dat oraz możliwość konwersji wartości na liczby. Ceny złota i kursy walut muszą być dodatnie. Oznaczenie `.` w danych FRED jest traktowane jako brak wartości.
+
+Serie łączymy po dacie, zachowując kalendarz notowań złota NBP. Po wyznaczeniu opóźnień i zmian procentowych usuwamy niepełne wiersze z warstwy `serving`.
 
 ## 6. Cztery perspektywy projektu
 
 ### Biznesowa
 
+Potok ogranicza ręczne pobieranie i zestawianie danych z kilku źródeł. Wynikowy zbiór można wykorzystać do analizy cen złota i ich zmian w czasie.
+
 ### Dziedzinowa
+
+Analizujemy cenę 1 grama złota próby 1000 w PLN według NBP, zestawioną z kursami walut oraz wybranymi wskaźnikami rynku amerykańskiego z FRED.
 
 ### Techniczna
 
+Panel Django pozwala uruchamiać pobieranie, czyszczenie i przygotowanie danych. pandas obsługuje transformacje, a Plotly wyświetla wykresy. MLP w scikit-learn stanowi dodatkowy eksperyment wykorzystujący przygotowany zbiór.
+
 ### Prawna i etyczna
+
+Źródła danych podano w sekcji 2. Symulacja inwestycyjna wykorzystuje historyczne ceny referencyjne NBP i pomija prowizje, spread, podatki oraz odsetki.
 
 ## 7. Struktura repozytorium
 
-### *soon.*
+| Katalog | Zawartość |
+| --- | --- |
+| `django/dashboard/data_sources/` | Pobieranie danych z NBP i FRED |
+| `django/dashboard/data_processing/` | Czyszczenie, łączenie i zapis danych |
+| `django/dashboard/model_processing/` | Trening MLP, ocena prognoz i symulacja |
+| `django/dashboard/templates/` | Panel danych i dashboard |
+| `django/data/` | Zapisane dane i przykładowy model |
 
 ## 8. Instalacja i uruchomienie
 
-### *soon..*
+Z głównego katalogu repozytorium, w aktywnym środowisku Python 3.12:
 
-## 9. Ograniczenia i rozwój
+```sh
+python -m pip install -r requirements.txt scikit-learn==1.7.2
+```
 
-### *soon...*
+Należy również utworzyć plik `.env` w głównym katalogu i ustawić `DJANGO_SECRET_KEY` oraz `FRED_KEY`.
+
+```sh
+python django/manage.py migrate
+python django/manage.py runserver
+```
+
+W panelu danych uruchomić pobieranie, czyszczenie i przygotowanie zbioru. Przy pracy z zapisanymi danymi `raw` można zacząć od czyszczenia. Dashboard inwestora wyświetla wyniki zapisanego modelu. Trening można powtórzyć przyciskiem **Wytrenuj model**.
+
+## 9. Ograniczenia i wyniki eksperymentu
+
+Po odrzuceniu wierszy z brakami model prognozuje cenę z następnego zachowanego wiersza, który może odpowiadać późniejszemu notowaniu NBP. Łączenie serii uwzględnia daty obserwacji. Godziny publikacji i historyczne wersje danych FRED pozostają poza zakresem eksperymentu.
+
+Na zbiorze testowym dołączonym do repozytorium MLP uzyskał MAE **12,96 PLN/g**. Prognoza naiwna, równa ostatniej znanej cenie, uzyskała **5,41 PLN/g**.
